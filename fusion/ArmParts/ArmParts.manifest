@@ -1,0 +1,10 @@
+{
+	"autodeskProduct": "Fusion",
+	"type": "script",
+	"author": "",
+	"description": {
+		"": "4 DOF desk arm (MG996R + SG90): builds every printable part separately + an assembled view, and exports STLs."
+	},
+	"supportedOS": "windows|mac",
+	"editEnabled": true
+}

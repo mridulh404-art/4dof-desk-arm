@@ -1,0 +1,11 @@
+1. Dimensions   Fusion d1 L2 L3 L4 = 80 105 100 70 mm   MATLAB = 80 105 100 70 mm   -> PASS
+2. Kinematics   gripper point, Fusion parts vs fk_4dof, 2000 random poses: max error 0.0000 mm   -> PASS
+3. Gripper      finger gap (measured on the rack meshes): 10.0 .. 40.0 mm, 25.00 mm when closed on the 25 mm cube
+                fingers stay centred (offset 0.000 mm), plan needs 40 mm open / 25 mm closed
+                pinion R 9.0 mm -> gap changes 0.31 mm per servo degree, full stroke = 95 deg of servo turn   -> PASS
+   self-test    collision detector: cube pushed into the hand -> 427 points (21%) caught, cube in free space -> 0   -> PASS
+   table        lowest point of any moving part: 6.5 mm above the table   -> PASS
+   collisions   none: no part, servo or horn runs into another one during the whole task   -> PASS
+   cube         held centred between the fingers in every carried frame   -> PASS
+
+RESULT: the Fusion design WORKS with the MATLAB plan

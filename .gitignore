@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+fusion/check_out.txt
+results/verify_log.txt
+# old claw-gripper part, replaced by the rack-and-pinion gripper
+fusion/exports/Moving_Finger.stl
+*.asv
+.DS_Store

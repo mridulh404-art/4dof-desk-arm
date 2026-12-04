@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4 DOF Arm - Control</title>
+<style>
+  :root { --bg:#f4f4f2; --panel:#ffffff; --ink:#1d1d22; --muted:#6b6b75; --line:#e2e2e6;
+          --accent:#d8588e; --ok:#2e8b57; --bad:#c0392b; --warn:#c77700; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.4 system-ui, Segoe UI, sans-serif; color:var(--ink); background:var(--bg);
+         display:grid; grid-template-columns: 360px 1fr; height:100vh; overflow:hidden; }
+  #panel { background:var(--panel); border-right:1px solid var(--line); overflow-y:auto; padding:14px 16px 30px; }
+  h1 { font-size:18px; margin:0 0 2px; }
+  .sub { color:var(--muted); font-size:12px; margin-bottom:10px; }
+  section { border-top:1px solid var(--line); padding:12px 0 6px; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:0 0 8px; }
+  .row { display:flex; align-items:center; gap:8px; margin:6px 0; }
+  .joint { display:grid; grid-template-columns: 70px 1fr 58px; align-items:center; gap:8px; margin:4px 0; }
+  .joint label { font-weight:600; }
+  .joint .val { text-align:right; font-variant-numeric:tabular-nums; }
+  .joint .servo { grid-column: 2 / 4; color:var(--muted); font-size:11px; margin-top:-4px; }
+  input[type=range] { width:100%; accent-color:var(--accent); }
+  input[type=number], input[type=text] { width:100%; padding:5px 6px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+  .grid4 { display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; }
+  .grid4 span { font-size:11px; color:var(--muted); display:block; }
+  button { font:inherit; padding:7px 10px; border-radius:7px; border:1px solid var(--line); background:#fafafa; cursor:pointer; }
+  button:hover { background:#f0f0f0; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button.primary:hover { filter:brightness(.95); }
+  button.stop { background:var(--bad); color:#fff; border-color:var(--bad); font-weight:700; width:100%; padding:10px; }
+  .btns { display:flex; flex-wrap:wrap; gap:6px; }
+  .readout { font-variant-numeric:tabular-nums; background:#f7f7f9; border-radius:7px; padding:7px 9px; font-size:13px; }
+  .msg { font-size:12px; min-height:18px; margin-top:4px; }
+  .msg.ok { color:var(--ok); } .msg.bad { color:var(--bad); } .msg.warn { color:var(--warn); }
+  .dot { width:10px; height:10px; border-radius:50%; background:#bbb; display:inline-block; }
+  .dot.on { background:var(--ok); } .dot.err { background:var(--bad); }
+  #view { position:relative; }
+  #view canvas { display:block; }
+  #hud { position:absolute; left:12px; top:10px; background:rgba(255,255,255,.88); padding:6px 10px; border-radius:8px;
+         font-size:13px; pointer-events:none; }
+  #warn { position:absolute; left:50%; top:12px; transform:translateX(-50%); background:var(--bad); color:#fff;
+          padding:6px 14px; border-radius:8px; font-weight:600; display:none; }
+  #loading { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:16px; }
+  details summary { cursor:pointer; color:var(--muted); font-size:12px; margin:4px 0; }
+  .small { font-size:12px; color:var(--muted); }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.js", "three/addons/": "./lib/addons/" } }
+</script>
+</head>
+<body>
+<div id="panel">
+  <h1>4 DOF Arm</h1>
+  <div class="sub">Your Fusion parts, live. Drag to rotate the view, scroll to zoom.</div>
+
+  <section>
+    <h2>Real arm (ESP32)</h2>
+    <div class="row">
+      <input id="ip" type="text" placeholder="ESP32 address, e.g. 192.168.0.50">
+      <button id="connect">Connect</button>
+    </div>
+    <div class="row"><span id="dot" class="dot"></span><span id="conn">Not connected: simulation only</span></div>
+    <div class="row">
+      <label><input id="live" type="checkbox"> Move the real arm</label>
+    </div>
+    <button id="estop" class="stop">STOP (servos go limp)</button>
+    <div id="netmsg" class="msg"></div>
+  </section>
+
+  <section>
+    <h2>Joints</h2>
+    <div id="joints"></div>
+    <div class="joint">
+      <label>Gripper</label>
+      <input id="grip" type="range" min="10" max="40" step="0.5" value="40">
+      <span class="val" id="gripv">40 mm</span>
+      <span class="servo" id="grips">servo 90°</span>
+    </div>
+    <div class="btns" style="margin-top:6px">
+      <button id="open">Open</button><button id="close">Close on cube</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Move the gripper to a point</h2>
+    <div class="grid4">
+      <label><span>x mm</span><input id="tx" type="number" value="160"></label>
+      <label><span>y mm</span><input id="ty" type="number" value="70"></label>
+      <label><span>z mm</span><input id="tz" type="number" value="72"></label>
+      <label><span>pitch °</span><input id="tp" type="number" value="-90"></label>
+    </div>
+    <div class="row"><button id="go" class="primary">Move there</button><span class="small">pitch -90 = pointing down</span></div>
+    <div id="ikmsg" class="msg"></div>
+  </section>
+
+  <section>
+    <h2>Gripper position now</h2>
+    <div class="readout" id="tip"></div>
+  </section>
+
+  <section>
+    <h2>Programs</h2>
+    <div class="btns">
+      <button id="home">Home</button>
+      <button id="demo" class="primary">Pick &amp; place demo</button>
+      <button id="cube">Reset cube</button>
+    </div>
+    <div id="progmsg" class="msg"></div>
+  </section>
+
+  <section>
+    <details>
+      <summary>Servo calibration (saved in this browser)</summary>
+      <div class="small">Trim each servo in degrees if the real arm is a little off from the picture.</div>
+      <div id="trims"></div>
+      <div class="row"><label><input id="gripdir" type="checkbox"> Reverse gripper direction</label></div>
+      <div class="row"><label>Speed of the real arm <input id="speed" type="range" min="20" max="100" value="60"></label></div>
+    </details>
+  </section>
+</div>
+
+<div id="view">
+  <div id="loading">Loading the Fusion parts...</div>
+  <div id="hud"></div>
+  <div id="warn"></div>
+</div>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>

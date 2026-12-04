@@ -1,0 +1,21 @@
+name,file,r,g,b,frame
+Base,Base.stl,60,60,68,Base
+Turntable,Turntable.stl,236,110,158,Turntable
+Upper Arm,Upper_Arm.stl,236,110,158,Upper Arm
+Forearm,Forearm.stl,248,160,190,Forearm
+Hand,Hand.stl,90,90,98,Hand
+Gripper Cover,Gripper_Cover.stl,90,90,98,Gripper Cover
+Pinion,Pinion.stl,250,190,40,Pinion
+Rack Left,Rack_Left.stl,200,200,205,Rack Left
+Rack Right,Rack_Right.stl,200,200,205,Rack Right
+Test Cube,Test_Cube.stl,50,140,240,Test Cube
+Servo on Base,Servo_on_Base.stl,40,40,45,Base
+Servo on Turntable,Servo_on_Turntable.stl,40,40,45,Turntable
+Servo on Upper Arm,Servo_on_Upper_Arm.stl,40,40,45,Upper Arm
+Servo on Forearm,Servo_on_Forearm.stl,40,40,45,Forearm
+Servo on Hand,Servo_on_Hand.stl,40,40,45,Hand
+Horn on Turntable,Horn_on_Turntable.stl,235,235,240,Turntable
+Horn on Upper Arm,Horn_on_Upper_Arm.stl,235,235,240,Upper Arm
+Horn on Forearm,Horn_on_Forearm.stl,235,235,240,Forearm
+Horn on Hand,Horn_on_Hand.stl,235,235,240,Hand
+Horn on Pinion,Horn_on_Pinion.stl,235,235,240,Pinion
