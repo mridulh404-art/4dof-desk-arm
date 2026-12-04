@@ -6,3 +6,4 @@ results/verify_log.txt
 fusion/exports/Moving_Finger.stl
 *.asv
 .DS_Store
+results/arm_sim.gif

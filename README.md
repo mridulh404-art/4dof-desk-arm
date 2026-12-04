@@ -2,7 +2,7 @@
 
 A 3D-printed 4-axis desk arm with a parallel (rack-and-pinion) gripper. It is designed in **MATLAB**, modelled in **Fusion 360**, checked against the MATLAB plan with the real CAD parts, and driven from a **web page** through an **ESP32**.
 
-![The Fusion 360 parts running the MATLAB pick-and-place plan](results/fusion_sim.gif)
+![The current Fusion 360 design running the MATLAB pick-and-place plan](results/arm_pick_place.gif)
 
 | | |
 |---|---|
@@ -48,15 +48,19 @@ flowchart LR
 
 ![All printed parts, laid out the way they print](fusion/preview/parts.png)
 
-### MATLAB simulation and calculations
+### Simulation (current design: Fusion 360 parts, MATLAB plan)
 
-| Pick and place (MATLAB model) | Workspace |
+| Rack-and-pinion gripper close-up: open, grip, carry, release | Whole task: pick at A (green), place at B (red) |
 |---|---|
-| ![MATLAB simulation](results/arm_sim.gif) | ![workspace](results/workspace.png) |
+| ![gripper close-up](results/gripper_closeup.gif) | ![pick and place](results/fusion_sim.gif) |
 
-| Servo torque during the task | Joint trajectories |
+### Calculations
+
+| Workspace | Servo torque during the task |
 |---|---|
-| ![torque](results/torque.png) | ![trajectory](results/trajectory.png) |
+| ![workspace](results/workspace.png) | ![torque](results/torque.png) |
+
+![Joint trajectories](results/trajectory.png)
 
 ### Fusion parts checked in MATLAB
 
@@ -84,7 +88,9 @@ RESULT: the Fusion design WORKS with the MATLAB plan
 ### 1. MATLAB simulation (R2024b + Robotics System Toolbox)
 ```matlab
 % open the repository folder in MATLAB first
-simulate_arm          % 3D pick-and-place animation
+animate_fusion_arm    % pick-and-place with the Fusion parts + gripper close-up
+                      % (animate_fusion_arm(true) saves the two GIFs in results/)
+simulate_arm          % quick stick-model animation (no CAD needed)
 arm_gui               % sliders, move-to-point (IK), live servo torque
 calc_report           % every calculation -> results/calculations.txt
 ```
@@ -150,7 +156,8 @@ arm4dof/
 ├── fk_4dof.m, ik_4dof.m   forward / inverse kinematics (closed form)
 ├── build_arm.m            rigidBodyTree model with masses and inertias
 ├── pick_place_plan.m      waypoints + quintic trajectories
-├── simulate_arm.m         animation        arm_gui.m   control panel
+├── animate_fusion_arm.m   animation with the Fusion parts (current design)
+├── simulate_arm.m         stick-model animation   arm_gui.m   control panel
 ├── calc_report.m          calculations report and figures
 ├── verify_fusion_arm.m    checks the Fusion parts against the MATLAB plan
 ├── fusion_arm_load.m      loads fusion_model/   fusion_frames.m  part poses
